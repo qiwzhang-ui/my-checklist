@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 每日学习与日程清单</title>
+  <style>
+    /* =========================================
+       设计系统与变量 (极简纯白与浅灰 + 靛蓝/翠绿)
+       ========================================= */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #F8FAFC;
+      --border-light: #E2E8F0;
+      --border-subtle: rgba(15, 23, 42, 0.06);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+
+      --indigo: #4F46E5;
+      --indigo-hover: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --indigo-border: #C7D2FE;
+
+      --emerald: #10B981;
+      --emerald-soft: #ECFDF5;
+      --emerald-text: #059669;
+
+      --blue-soft: #EFF6FF;
+      --blue-text: #2563EB;
+
+      --purple-soft: #F5F3FF;
+      --purple-text: #7C3AED;
+
+      --amber-soft: #FFFBEB;
+      --amber-text: #B45309;
+      --amber-border: #FDE68A;
+
+      --danger: #EF4444;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --transition: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 28px 16px 72px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+    }
+
+    /* =========================================
+       1. 顶部极简概览栏
+       ========================================= */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .date-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost.confirming {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-main {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .progress-percent {
+      font-weight: 700;
+      color: var(--emerald-text);
+      margin-left: 6px;
+    }
+
+    .progress-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--emerald));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================
+       通用区块头部
+       ========================================= */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* =========================================
+       2. 区块一：今日学习任务
+       ========================================= */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .learning-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      transition: border-color var(--transition), background var(--transition);
+      overflow: hidden;
+    }
+
+    .learning-card:hover {
+      border-color: #CBD5E1;
+    }
+
+    .learning-card.done {
+      background: #FAFCFB;
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .learning-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+    }
+
+    /* 圆角复选框 */
+    .checkbox-btn {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 6px;
+      border: 1.8px solid #CBD5E1;
+      background: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      padding: 0;
+    }
+
+    .checkbox-btn:hover {
+      border-color: var(--indigo);
+    }
+
+    .done .checkbox-btn {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .checkbox-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: #FFFFFF;
+      stroke-width: 2.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all var(--transition);
+    }
+
+    .done .checkbox-btn svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .learning-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .learning-top-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .learning-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+
+    .done .learning-title {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    /* 标签胶囊 */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      line-height: 1.4;
+    }
+
+    .pill-theory { background: var(--blue-soft); color: var(--blue-text); }
+    .pill-practice { background: var(--emerald-soft); color: var(--emerald-text); }
+    .pill-verify { background: var(--purple-soft); color: var(--purple-text); }
+    .pill-time { background: var(--bg-subtle); color: var(--text-secondary); font-weight: 500; }
+
+    .pill-cat-schedule { background: var(--indigo-soft); color: var(--indigo); }
+    .pill-cat-course { background: var(--purple-soft); color: var(--purple-text); }
+    .pill-cat-life { background: var(--emerald-soft); color: var(--emerald-text); }
+    .pill-cat-other { background: var(--amber-soft); color: var(--amber-text); }
+
+    .guide-toggle-btn {
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .guide-toggle-btn:hover {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .guide-toggle-btn.open {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: var(--indigo-border);
+    }
+
+    .guide-toggle-btn svg {
+      width: 13px;
+      height: 13px;
+      transition: transform var(--transition);
+    }
+
+    .guide-toggle-btn.open svg {
+      transform: rotate(180deg);
+    }
+
+    /* 展开的学习指南与资料区 */
+    .guide-panel {
+      display: none;
+      padding: 0 16px 16px 50px;
+      border-top: 1px dashed var(--border-light);
+      margin-top: 2px;
+      padding-top: 12px;
+      background: #FAFBFD;
+    }
+
+    .guide-panel.open {
+      display: block;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .guide-how {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      line-height: 1.65;
+    }
+
+    .guide-how strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .resource-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--indigo);
+      background: #FFFFFF;
+      border: 1px solid var(--indigo-border);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: all var(--transition);
+    }
+
+    .resource-link:hover {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    .resource-link svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    /* 添加临时学习项 */
+    .add-custom-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .btn-text-add {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .btn-text-add:hover {
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .inline-form {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      background: var(--bg-page);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .inline-form.open {
+      display: flex;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* =========================================
+       3. 区块二：学完小测试
+       ========================================= */
+    .quiz-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--emerald-text);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .quiz-banner.show {
+      display: flex;
+    }
+
+    .quiz-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .quiz-entry-info h3 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .quiz-entry-info p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .quiz-active-area {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-active-area.open {
+      display: flex;
+    }
+
+    .quiz-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .quiz-q-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .quiz-q-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-q-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .quiz-q-topic {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-q-text {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .quiz-opt-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-text);
+      font-weight: 500;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .quiz-explain {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      background: #FFFFFF;
+      border-left: 3px solid var(--indigo);
+      color: var(--text-secondary);
+    }
+
+    .quiz-explain.show {
+      display: block;
+    }
+
+    .quiz-result-box {
+      display: none;
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .quiz-result-box.show {
+      display: block;
+    }
+
+    .quiz-score-big {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 4px;
+    }
+
+    .quiz-comment {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .quiz-result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 今日一句收获 */
+    .takeaway-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .takeaway-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .takeaway-saved {
+      font-weight: 400;
+      color: var(--emerald-text);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .takeaway-saved.show {
+      opacity: 1;
+    }
+
+    /* =========================================
+       4. 区块三：今日额外日程
+       ========================================= */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .filter-btn.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .quick-add-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--bg-page);
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .input-field,
+    .select-field {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .input-field:focus,
+    .select-field:focus {
+      border-color: var(--indigo);
+    }
+
+    .input-main {
+      flex: 1 1 220px;
+    }
+
+    .input-time {
+      width: 112px;
+    }
+
+    .select-field {
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border: none;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-hover);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .personal-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      transition: background var(--transition);
+    }
+
+    .personal-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-subtle);
+    }
+
+    .personal-content {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .personal-text {
+      font-size: 0.93rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .personal-item.done .personal-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .personal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    /* =========================================
+       移动端适配
+       ========================================= */
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 12px 56px;
+      }
+
+      .card {
+        padding: 18px 16px;
+      }
+
+      .learning-row {
+        padding: 12px;
+        flex-wrap: wrap;
+      }
+
+      .guide-panel {
+        padding: 12px;
+      }
+
+      .input-time,
+      .select-field {
+        flex: 1 1 100px;
+      }
+
+      .quick-add-bar .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 1. 顶部极简概览栏 -->
+    <section class="card" aria-label="今日概览">
+      <div class="header-top">
+        <div class="title-group">
+          <h1>AI 每日学习与日程</h1>
+          <div class="date-text" id="currentDate">正在加载日期...</div>
+        </div>
+        <button type="button" class="btn-ghost" id="resetTodayBtn" title="仅重置勾选状态，不删除自定义项和收获">
+          重置今日勾选
+        </button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <div class="progress-main">
+            今日完成度：<span id="totalCountText">0 / 0 项</span>
+            <span class="progress-percent" id="totalPercentText">0%</span>
+          </div>
+          <div class="progress-sub">
+            <span id="learningStatsText">学习任务 0/5</span>
+            <span>·</span>
+            <span id="personalStatsText">额外日程 0/0</span>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 区块一：今日学习任务 -->
+    <section class="card" aria-label="今日学习任务">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">今日学习任务</h2>
+          <div class="section-desc">理论 + 实践 + 检验闭环 · 点击「怎么学 & 资料」查看方法与精选链接</div>
+        </div>
+      </div>
+
+      <ul class="task-list" id="learningList"></ul>
+
+      <div class="add-custom-wrap">
+        <button type="button" class="btn-text-add" id="toggleAddLearningBtn">
+          <span>+</span> 添加今日临时学习项
+        </button>
+        <form class="inline-form" id="learningAddForm">
+          <input type="text" class="input-field input-main" id="learningInputText" placeholder="输入临时学习内容，如：看 1 篇 CSS Flex 布局文章..." required>
+          <select class="select-field" id="learningInputTag" aria-label="任务类型">
+            <option value="theory">理论</option>
+            <option value="practice">实践</option>
+            <option value="verify">检验</option>
+          </select>
+          <input type="text" class="input-field" style="width: 90px;" id="learningInputDuration" placeholder="如 15分钟" value="15 分钟">
+          <button type="submit" class="btn-primary">保存</button>
+          <button type="button" class="btn-secondary" id="cancelAddLearningBtn">取消</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. 区块二：学完小测试 -->
+    <section class="card" aria-label="学完小测试">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">学完小测试</h2>
+          <div class="section-desc">从 20 道实战题库随机抽 5 题 · 答对 ≥ 3 题自动勾选任务 5</div>
+        </div>
+        <div class="section-desc" id="highScoreBadge">历史最高：-</div>
+      </div>
+
+      <!-- 前 4 项完成后的温暖提示 -->
+      <div class="quiz-banner" id="quizReadyBanner">
+        <span>✨ 学习任务已完成，来测一下今天的掌握情况吧！</span>
+      </div>
+
+      <!-- 默认入口卡片 -->
+      <div class="quiz-entry" id="quizEntryCard">
+        <div class="quiz-entry-info">
+          <h3>准备好了吗？开始今日 5 题小测试</h3>
+          <p>覆盖 AI 提示词、网页基础、Python 数据处理、API 集成与 GitHub 部署</p>
+        </div>
+        <button type="button" class="btn-primary" id="startQuizBtn">开始今日 5 题小测试</button>
+      </div>
+
+      <!-- 测验答题区 -->
+      <div class="quiz-active-area" id="quizActiveArea">
+        <div class="quiz-meta-bar">
+          <span id="quizProgressLabel">已答 0 / 5 题</span>
+          <button type="button" class="btn-ghost" id="collapseQuizBtn">收起测试</button>
+        </div>
+
+        <div id="quizQuestionsContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
+
+        <div class="quiz-result-box" id="quizResultBox">
+          <div class="quiz-score-big" id="quizScoreText">0 / 5 分</div>
+          <div class="quiz-comment" id="quizCommentText"></div>
+          <div class="quiz-result-actions">
+            <button type="button" class="btn-primary" id="newQuizSetBtn">换一组新题</button>
+            <button type="button" class="btn-secondary" id="retryQuizSetBtn">重做本组</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 今日一句收获 -->
+      <div class="takeaway-wrap">
+        <label class="takeaway-label" for="dailyTakeawayInput">
+          <span>今日一句收获</span>
+          <span class="takeaway-saved" id="takeawaySavedHint">已自动保存</span>
+        </label>
+        <input
+          type="text"
+          class="input-field"
+          id="dailyTakeawayInput"
+          placeholder="记录今天学到的 1 个核心概念、解决的 1 个报错，或错题提醒..."
+        >
+      </div>
+    </section>
+
+    <!-- 4. 区块三：今日额外日程 -->
+    <section class="card" aria-label="今日额外日程">
+      <div class="section-header">
+        <h2 class="section-title">今日额外日程</h2>
+        <div class="controls-row">
+          <div class="filter-group" role="group" aria-label="筛选日程">
+            <button type="button" class="filter-btn active" data-filter="all">全部</button>
+            <button type="button" class="filter-btn" data-filter="active">未完成</button>
+          </div>
+          <button type="button" class="btn-ghost" id="clearCompletedBtn">清空已完成</button>
+        </div>
+      </div>
+
+      <form class="quick-add-bar" id="personalAddForm">
+        <input
+          type="text"
+          class="input-field input-main"
+          id="personalInputText"
+          placeholder="添加非学习事务，如：14:30 上课、去超市买菜、健身、办手续..."
+          autocomplete="off"
+          required
+        >
+        <input
+          type="time"
+          class="input-field input-time"
+          id="personalInputTime"
+          aria-label="可选时间"
+          title="选填时间"
+        >
+        <select class="select-field" id="personalInputCategory" aria-label="分类">
+          <option value="日程">日程</option>
+          <option value="课程">课程</option>
+          <option value="生活">生活</option>
+          <option value="其他">其他</option>
+        </select>
+        <button type="submit" class="btn-primary">添加</button>
+      </form>
+
+      <ul class="task-list" id="personalList"></ul>
+      <div class="empty-state" id="personalEmptyState" style="display: none;">
+        暂无额外日程，在上方输入内容按回车即可快速添加。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ai_daily_loop_checklist_v2';
+
+      // =========================================
+      // 固定 5 项每日学习任务与精选资料链接
+      // =========================================
+      const DEFAULT_LEARNING_TASKS = [
+        {
+          id: 'task_1',
+          tag: 'theory',
+          tagLabel: '理论',
+          duration: '20 分钟',
+          title: '学 1 个 AI 提示词与系统拆解技巧',
+          how: '每天只看 1 小节，不贪多；学完后把核心方法改写成 1 个自己的提示词模板，用真实问题测试一次输出效果。',
+          links: [
+            { label: 'Anthropic 交互式提示词教程', url: 'https://github.com/anthropics/prompt-eng-interactive-tutorial' },
+            { label: 'DeepLearning.AI 开发者提示词课', url: 'https://learn.deeplearning.ai/courses/chatgpt-prompt-eng/lesson/dfbds/introduction' }
+          ],
+          done: false
+        },
+        {
+          id: 'task_2',
+          tag: 'theory',
+          tagLabel: '理论',
+          duration: '20 分钟',
+          title: '补 1 个网页前端或 Python 核心知识点',
+          how: '按“HTML/CSS 网页结构 → JavaScript 交互 → Python 数据处理”的顺序每天啃 1 小节官方文档，遇到术语直接让 AI 用生活中的例子解释。',
+          links: [
+            { label: 'MDN 网页开发官方入门', url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development' },
+            { label: 'freeCodeCamp 响应式网页课程', url: 'https://www.freecodecamp.org/learn/responsive-web-design-v9' },
+            { label: 'Python 官方中文教程', url: 'https://docs.python.org/zh-cn/3/tutorial/' }
+          ],
+          done: false
+        },
+        {
+          id: 'task_3',
+          tag: 'practice',
+          tagLabel: '实践',
+          duration: '30 分钟',
+          title: '用 AI 结对写出 1 个可运行的小功能',
+          how: '打开编辑器配合 GitHub Copilot 或 AI 对话，先让 AI 生成最小可运行版本，自己手动修改至少 2 处界面样式或业务逻辑，运行成功并记录遇到的 1 个报错与解决方法（例如做记账页、清洗 CSV 账单、调用 AI 或 Notion API）。',
+          links: [
+            { label: 'GitHub Skills 交互式实操', url: 'https://learn.github.com/skills' },
+            { label: 'Gemini API 快速开始', url: 'https://aistudio.google.com/docs/get-started' },
+            { label: 'Notion API 快速入门', url: 'https://developers.notion.com/guides/notion-api/quick-start' }
+          ],
+          done: false
+        },
+        {
+          id: 'task_4',
+          tag: 'practice',
+          tagLabel: '实践',
+          duration: '15 分钟',
+          title: '保存代码版本或线上发布今日成果',
+          how: '把今天写好的网页或脚本提交（Commit）到 GitHub；静态网页通过 GitHub Pages 发布成可访问网址，自动化脚本用 GitHub Actions 跑通一次，养成每天“有交付物”的习惯。',
+          links: [
+            { label: 'GitHub Pages 免费建站指南', url: 'https://docs.github.com/en/pages/quickstart' },
+            { label: 'GitHub Actions 定时自动化入门', url: 'https://docs.github.com/en/actions/get-started/quickstart' }
+          ],
+          done: false
+        },
+        {
+          id: 'task_5',
+          tag: 'verify',
+          tagLabel: '检验',
+          duration: '10 分钟',
+          title: '完成下方「学完小测试」并记录 1 条收获',
+          how: '打勾前 4 项后，做完下方的 5 道随机小测验检验是否真正掌握；答错的题仔细看解析，记在底部今日小结里。',
+          links: [],
+          done: false
+        }
+      ];
+
+      // =========================================
+      // 20 道高质量实战单选题题库（均匀覆盖 5 个方向）
+      // =========================================
+      const QUIZ_BANK = [
+        // 方向 1：AI 提示词与结构化输出 (JSON)
+        {
+          id: 1,
+          topic: 'AI 提示词与结构化输出',
+          question: '当你需要程序自动读取 AI 的消费分类结果时，最稳妥的输出格式要求是？',
+          options: [
+            '让 AI 用优美的散文段落描述每笔消费',
+            '明确要求返回严格符合指定字段的 JSON 格式（如 {"category": "餐饮"}）',
+            '让 AI 随机发挥，只要包含中文就行',
+            '让 AI 输出一张 PNG 图片'
+          ],
+          answer: 1,
+          explain: '结构化 JSON 输出可以被 Python 或 JavaScript 直接解析（如 json.loads），避免自然语言格式不稳定导致程序报错。'
+        },
+        {
+          id: 2,
+          topic: 'AI 提示词与结构化输出',
+          question: '在提示词工程中，“Few-shot（少样本提示）”指的是什么做法？',
+          options: [
+            '把提示词写得越短越好，不超过 5 个字',
+            '在提问时附带 2~3 个“输入 → 期望输出”的具体示例，引导模型按规范回答',
+            '每次只问 AI 一个是非题',
+            '把同一个问题连续发给 AI 三次'
+          ],
+          answer: 1,
+          explain: '提供 2~3 个高质量示例（Few-shot）能显著提升模型在分类、格式对齐和风格一致性上的准确度。'
+        },
+        {
+          id: 3,
+          topic: 'AI 提示词与结构化输出',
+          question: '让 AI 协助设计一个个人财务系统时，哪种提问方式最容易得到高质量方案？',
+          options: [
+            '只说一句“帮我做个记账系统”',
+            '明确角色、使用场景、核心字段、技术栈限制以及期望的输出结构',
+            '把所有想法混在一段没有标点的话里发过去',
+            '要求 AI 一次性把十万行代码全写出来'
+          ],
+          answer: 1,
+          explain: '清晰的上下文（角色、目标、约束条件、输出格式）能大幅减少 AI 的猜测，让方案更贴合你的真实需求。'
+        },
+        {
+          id: 4,
+          topic: 'AI 提示词与结构化输出',
+          question: '什么是大模型的“上下文窗口（Context Window）”？',
+          options: [
+            '浏览器右上角的弹出窗口',
+            '模型在单次对话中能够同时“记住”并处理的文本总长度上限（以 Token 计算）',
+            '电脑屏幕的分辨率大小',
+            'AI 生成代码的速度'
+          ],
+          answer: 1,
+          explain: '上下文窗口决定了单次交互能塞进多少历史对话和参考资料；超出上限后，最早的信息可能会被截断或遗忘。'
+        },
+
+        // 方向 2：网页设计基础 (HTML/CSS/JS/响应式)
+        {
+          id: 5,
+          topic: '网页设计基础',
+          question: '在网页开发三剑客中，HTML、CSS 和 JavaScript 分别主要负责什么？',
+          options: [
+            'HTML 管样式、CSS 管交互、JS 管结构',
+            'HTML 管内容与结构、CSS 管视觉样式与布局、JavaScript 管动态交互与逻辑',
+            '三者功能完全一样，随便选一个写就行',
+            'HTML 管数据库、CSS 管服务器、JS 管域名'
+          ],
+          answer: 1,
+          explain: '可以类比盖房子：HTML 是钢筋骨架，CSS 是室内装修，JavaScript 是水电开关与智能联动。'
+        },
+        {
+          id: 6,
+          topic: '网页设计基础',
+          question: '为了让网页在手机端不出现缩放过小或横向滚动条，HTML 头部必须包含哪项设置？',
+          options: [
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+            '<title>Mobile</title>',
+            '<link rel="icon">',
+            '<style>body { width: 1920px; }</style>'
+          ],
+          answer: 0,
+          explain: 'viewport meta 标签告诉手机浏览器按设备真实宽度渲染页面，是响应式网页设计的第一步。'
+        },
+        {
+          id: 7,
+          topic: '网页设计基础',
+          question: '在纯前端单页应用中，如果想让用户的待办清单在刷新页面后依然保留，最轻量的方法是？',
+          options: [
+            '把数据写在 HTML 注释里',
+            '使用浏览器内置的 localStorage 进行本地持久化存储',
+            '每次刷新前手动截图保存',
+            '把数据存进全局变量 let data = []'
+          ],
+          answer: 1,
+          explain: '普通内存变量刷新即清空，而 localStorage 会将数据以键值对形式持久保存在当前浏览器本地。'
+        },
+        {
+          id: 8,
+          topic: '网页设计基础',
+          question: 'CSS 中的 Flexbox（display: flex）最擅长解决什么布局问题？',
+          options: [
+            '直接连接后端数据库',
+            '一维方向（横排或竖排）上的灵活对齐、间距分配与自适应伸缩',
+            '压缩图片体积',
+            '发送 HTTP 网络请求'
+          ],
+          answer: 1,
+          explain: 'Flexbox 是现代网页最常用的布局工具之一，几行代码就能优雅实现居中、两端对齐和自适应换行。'
+        },
+
+        // 方向 3：Python 与数据处理 (CSV/隐私脱敏)
+        {
+          id: 9,
+          topic: 'Python 与数据处理',
+          question: '把银行导出的 CSV 账单发给外部 AI 模型做消费分类前，最安全的数据脱敏做法是？',
+          options: [
+            '把包含卡号、姓名、IBAN 的原始文件完整上传',
+            '先在本地用 Python 过滤掉姓名、账号等敏感列，仅保留“日期、商户名、金额”发给 AI',
+            '把文件名改成 test.csv 就安全了',
+            '把金额全部改成 0 再发给 AI'
+          ],
+          answer: 1,
+          explain: '最小化数据原则：本地脚本先剥离个人身份和账户敏感信息，既保护财务隐私，又能减少 Token 消耗。'
+        },
+        {
+          id: 10,
+          topic: 'Python 与数据处理',
+          question: '在 Python 中读取银行导出的 CSV 表格文件，标准库中最常用的是哪个模块？',
+          options: [
+            'random 模块',
+            'csv 模块（或第三方库 pandas）',
+            'math 模块',
+            'turtle 模块'
+          ],
+          answer: 1,
+          explain: 'Python 内置的 csv 模块无需额外安装即可按行读取表格；数据量较大或需统计分析时，pandas 更为高效。'
+        },
+        {
+          id: 11,
+          topic: 'Python 与数据处理',
+          question: 'Python 脚本运行报错提示 KeyError: "amount" 时，通常说明了什么问题？',
+          options: [
+            '电脑键盘坏了',
+            '你试图从字典中读取键名 "amount"，但该字典里并不存在这个键（可能拼写或大小写不一致）',
+            'Python 版本太新了',
+            '网络断开了连接'
+          ],
+          answer: 1,
+          explain: 'KeyError 是处理 JSON 和 CSV 字典时最常见的报错，检查原始数据的真实列名或使用 dict.get("amount") 即可安全排查。'
+        },
+        {
+          id: 12,
+          topic: 'Python 与数据处理',
+          question: '在 Python 中，为什么推荐用 with open("bill.csv", "r", encoding="utf-8") as f: 来读取文件？',
+          options: [
+            '代码看起来更长更专业',
+            '代码块执行完毕后会自动安全关闭文件，且显式指定 UTF-8 可避免中文乱码',
+            '可以跳过文件权限检查',
+            '它会自动把 CSV 转成 PDF'
+          ],
+          answer: 1,
+          explain: 'with 上下文管理器能防止忘记关闭文件导致资源泄漏，指定 encoding="utf-8" 则能有效避免跨系统读取中文时的编码报错。'
+        },
+
+        // 方向 4：API 与 Notion/AI 系统集成
+        {
+          id: 13,
+          topic: 'API 与系统集成',
+          question: '调用 Gemini API 或 Notion API 时，HTTP 请求返回状态码 401 通常意味着什么？',
+          options: [
+            '请求完全成功',
+            '身份认证失败（如 API Key 缺失、填错、过期或未按格式放入请求头）',
+            '目标网页不存在',
+            '你的电脑没电了'
+          ],
+          answer: 1,
+          explain: '401 Unauthorized 代表凭证校验未通过，排查时应优先检查 API Key 是否正确配置及权限是否开启。'
+        },
+        {
+          id: 14,
+          topic: 'API 与系统集成',
+          question: '想让自己的 Python 脚本向 Notion 某个记账数据库写入新记录，除了拿到 Notion API Token，还必须做什么？',
+          options: [
+            '把 Notion 改成深色模式',
+            '在 Notion 中打开该数据库页面，通过“Connections / 连接”将你的 Integration 授权给该数据库',
+            '把数据库公开分享给全世界',
+            '每天手动重启一次 Notion 客户端'
+          ],
+          answer: 1,
+          explain: 'Notion 出于安全隔离，Integration 默认看不到任何页面，必须手动在目标数据库的右上角菜单里添加对应连接授权。'
+        },
+        {
+          id: 15,
+          topic: 'API 与系统集成',
+          question: '在调用 REST API 时，向服务器“新增一条记账记录”通常使用哪种 HTTP 请求方法？',
+          options: [
+            'GET',
+            'POST',
+            'HEAD',
+            'OPTIONS'
+          ],
+          answer: 1,
+          explain: 'REST 规范中，GET 通常用于查询读取数据，POST 用于提交并创建新资源，DELETE 用于删除。'
+        },
+        {
+          id: 16,
+          topic: 'API 与系统集成',
+          question: '当 AI 帮你写好了一段调用外部 API 的代码但运行报错时，最有效的排错方式是？',
+          options: [
+            '直接放弃并重写整个项目',
+            '把完整的报错堆栈信息（Traceback）和相关代码片段发给 AI，请它定位原因并给出修复方案',
+            '把电脑重启十次',
+            '删掉所有报错的那几行代码'
+          ],
+          answer: 1,
+          explain: '完整的报错信息（错误类型、行号、返回状态码）是 AI 精准定位 Bug 的最关键线索，学会读报错也是核心能力。'
+        },
+
+        // 方向 5：GitHub 部署与定时自动化
+        {
+          id: 17,
+          topic: 'GitHub 部署与自动化',
+          question: '把项目代码推送到 GitHub 时，API Key 或数据库密码应该怎么处理？',
+          options: [
+            '直接明文写在代码里，方便自己查看',
+            '绝不写入代码仓库；本地用 .env 文件（并加入 .gitignore），云端存进 GitHub Repository Secrets',
+            '把密码写在 README.md 里提醒自己',
+            '把密码倒序写进代码里'
+          ],
+          answer: 1,
+          explain: '将密钥硬编码进仓库极易导致泄露和盗刷；使用环境变量 + .gitignore + GitHub Secrets 是行业标准安全做法。'
+        },
+        {
+          id: 18,
+          topic: 'GitHub 部署与自动化',
+          question: 'GitHub Pages 最适合用来免费托管哪种类型的网站？',
+          options: [
+            '需要长期运行大型后台数据库和复杂 Python 服务的网站',
+            '由 HTML、CSS、JavaScript 组成的静态网页或前端单页应用（如个人主页、记账清单页）',
+            '大型多人在线 3D 游戏服务器',
+            '视频直播推流服务器'
+          ],
+          answer: 1,
+          explain: 'GitHub Pages 提供免费的静态站点托管与 HTTPS 域名，非常适合发布个人作品集、学习笔记和前端小工具。'
+        },
+        {
+          id: 19,
+          topic: 'GitHub 部署与自动化',
+          question: '想让你的 Python 财务月报脚本在每月 1 号自动在云端运行，可以使用 GitHub Actions 的哪个触发器？',
+          options: [
+            'on: schedule（配合 cron 定时表达式）',
+            'on: mouse_click',
+            'on: alarm_clock',
+            'on: manual_only'
+          ],
+          answer: 0,
+          explain: '在 .github/workflows/*.yml 中配置 on: schedule 和 cron 表达式，就能让 GitHub 服务器按计划免费自动执行脚本。'
+        },
+        {
+          id: 20,
+          topic: 'GitHub 部署与自动化',
+          question: '在日常使用 Git 管理代码时，养成每天“小步提交（Commit）”习惯的最大好处是？',
+          options: [
+            '能让电脑硬盘空间变大',
+            '保留清晰的历史修改快照，一旦改坏功能可以随时安全回滚到上一个正常版本',
+            '可以自动修复代码里的逻辑错误',
+            '提交越多网速越快'
+          ],
+          answer: 1,
+          explain: 'Git 就像游戏的存档点，每次完成一个小功能就 Commit 一次，能让你放心尝试新改法而不用担心把代码改崩。'
+        }
+      ];
+
+      // =========================================
+      // 应用状态管理
+      // =========================================
+      let state = loadState();
+      let expandedGuides = {}; // 记录哪些学习卡片展开了“怎么学 & 资料”
+      let currentQuizSet = []; // 当前抽出的 5 道题
+      let currentQuizAnswers = {}; // { questionId: selectedIndex }
+      let resetConfirmTimer = null;
+      let takeawayTimer = null;
+
+      // DOM 引用
+      const currentDateEl = document.getElementById('currentDate');
+      const resetTodayBtn = document.getElementById('resetTodayBtn');
+      const totalCountText = document.getElementById('totalCountText');
+      const totalPercentText = document.getElementById('totalPercentText');
+      const learningStatsText = document.getElementById('learningStatsText');
+      const personalStatsText = document.getElementById('personalStatsText');
+      const progressBar = document.getElementById('progressBar');
+      const progressFill = document.getElementById('progressFill');
+
+      const learningList = document.getElementById('learningList');
+      const toggleAddLearningBtn = document.getElementById('toggleAddLearningBtn');
+      const learningAddForm = document.getElementById('learningAddForm');
+      const learningInputText = document.getElementById('learningInputText');
+      const learningInputTag = document.getElementById('learningInputTag');
+      const learningInputDuration = document.getElementById('learningInputDuration');
+      const cancelAddLearningBtn = document.getElementById('cancelAddLearningBtn');
+
+      const highScoreBadge = document.getElementById('highScoreBadge');
+      const quizReadyBanner = document.getElementById('quizReadyBanner');
+      const quizEntryCard = document.getElementById('quizEntryCard');
+      const startQuizBtn = document.getElementById('startQuizBtn');
+      const quizActiveArea = document.getElementById('quizActiveArea');
+      const collapseQuizBtn = document.getElementById('collapseQuizBtn');
+      const quizProgressLabel = document.getElementById('quizProgressLabel');
+      const quizQuestionsContainer = document.getElementById('quizQuestionsContainer');
+      const quizResultBox = document.getElementById('quizResultBox');
+      const quizScoreText = document.getElementById('quizScoreText');
+      const quizCommentText = document.getElementById('quizCommentText');
+      const newQuizSetBtn = document.getElementById('newQuizSetBtn');
+      const retryQuizSetBtn = document.getElementById('retryQuizSetBtn');
+
+      const dailyTakeawayInput = document.getElementById('dailyTakeawayInput');
+      const takeawaySavedHint = document.getElementById('takeawaySavedHint');
+
+      const personalAddForm = document.getElementById('personalAddForm');
+      const personalInputText = document.getElementById('personalInputText');
+      const personalInputTime = document.getElementById('personalInputTime');
+      const personalInputCategory = document.getElementById('personalInputCategory');
+      const personalList = document.getElementById('personalList');
+      const personalEmptyState = document.getElementById('personalEmptyState');
+      const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+
+      // =========================================
+      // 本地持久化
+      // =========================================
+      function cloneDefaultLearning() {
+        return JSON.parse(JSON.stringify(DEFAULT_LEARNING_TASKS));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.learningTasks)) {
+              // 确保默认 5 项的文案和链接始终最新，同时保留勾选状态与自定义项
+              const savedMap = {};
+              parsed.learningTasks.forEach(t => { savedMap[t.id] = t; });
+              const mergedDefaults = cloneDefaultLearning().map(def => ({
+                ...def,
+                done: savedMap[def.id] ? Boolean(savedMap[def.id].done) : false
+              }));
+              const customItems = parsed.learningTasks.filter(t => t.isCustom);
+
+              return {
+                learningTasks: [...mergedDefaults, ...customItems],
+                personalTasks: Array.isArray(parsed.personalTasks) ? parsed.personalTasks : [],
+                personalFilter: parsed.personalFilter || 'all',
+                takeaway: typeof parsed.takeaway === 'string' ? parsed.takeaway : '',
+                highScore: typeof parsed.highScore === 'number' ? parsed.highScore : null
+              };
+            }
+          }
+        } catch (err) {
+          console.warn('读取本地存储失败，使用默认状态:', err);
+        }
+        return {
+          learningTasks: cloneDefaultLearning(),
+          personalTasks: [],
+          personalFilter: 'all',
+          takeaway: '',
+          highScore: null
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('保存本地存储失败:', err);
+        }
+      }
+
+      // =========================================
+      // 日期与进度更新
+      // =========================================
+      function renderDate() {
+        const now = new Date();
+        const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        currentDateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
+      }
+
+      function updateProgress() {
+        const lTotal = state.learningTasks.length;
+        const lDone = state.learningTasks.filter(t => t.done).length;
+        const pTotal = state.personalTasks.length;
+        const pDone = state.personalTasks.filter(t => t.done).length;
+
+        const total = lTotal + pTotal;
+        const done = lDone + pDone;
+        const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        totalCountText.textContent = `${done} / ${total} 项`;
+        totalPercentText.textContent = `${percent}%`;
+        learningStatsText.textContent = `学习任务 ${lDone}/${lTotal}`;
+        personalStatsText.textContent = `额外日程 ${pDone}/${pTotal}`;
+        progressFill.style.width = `${percent}%`;
+        progressBar.setAttribute('aria-valuenow', percent);
+
+        // 检查前 4 项学习任务是否全部完成，决定是否显示测验温暖提示
+        const firstFourIds = ['task_1', 'task_2', 'task_3', 'task_4'];
+        const firstFourDone = firstFourIds.every(id => {
+          const found = state.learningTasks.find(t => t.id === id);
+          return found && found.done;
+        });
+        const task5 = state.learningTasks.find(t => t.id === 'task_5');
+        const showBanner = firstFourDone && !(task5 && task5.done);
+        quizReadyBanner.classList.toggle('show', showBanner);
+
+        // 历史最高分显示
+        highScoreBadge.textContent = state.highScore !== null ? `历史最高：${state.highScore} / 5 分` : '历史最高：-';
+      }
+
+      // =========================================
+      // 渲染区块一：今日学习任务
+      // =========================================
+      function getTagClass(tag) {
+        if (tag === 'theory') return 'pill-theory';
+        if (tag === 'practice') return 'pill-practice';
+        return 'pill-verify';
+      }
+
+      function renderLearningList() {
+        learningList.innerHTML = '';
+
+        state.learningTasks.forEach(task => {
+          const li = document.createElement('li');
+          li.className = `learning-card${task.done ? ' done' : ''}`;
+
+          const row = document.createElement('div');
+          row.className = 'learning-row';
+
+          // 复选框
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'checkbox-btn';
+          checkBtn.setAttribute('aria-label', task.done ? '取消完成' : '标记完成');
+          checkBtn.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          checkBtn.addEventListener('click', () => toggleLearningTask(task.id));
+
+          // 中间主体
+          const body = document.createElement('div');
+          body.className = 'learning-body';
+
+          const topLine = document.createElement('div');
+          topLine.className = 'learning-top-line';
+          topLine.innerHTML = `
+            <span class="pill ${getTagClass(task.tag)}">${escapeHtml(task.tagLabel)}</span>
+            ${task.duration ? `<span class="pill pill-time">${escapeHtml(task.duration)}</span>` : ''}
+          `;
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'learning-title';
+          titleEl.textContent = task.title;
+          titleEl.addEventListener('click', () => toggleLearningTask(task.id));
+
+          body.appendChild(topLine);
+          body.appendChild(titleEl);
+
+          row.appendChild(checkBtn);
+          row.appendChild(body);
+
+          // 右侧操作：固定任务显示“怎么学 & 资料”，自定义任务显示删除按钮
+          if (!task.isCustom) {
+            const isOpen = Boolean(expandedGuides[task.id]);
+            const guideBtn = document.createElement('button');
+            guideBtn.type = 'button';
+            guideBtn.className = `guide-toggle-btn${isOpen ? ' open' : ''}`;
+            guideBtn.innerHTML = `
+              <span>怎么学 &amp; 资料</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            `;
+            guideBtn.addEventListener('click', () => {
+              expandedGuides[task.id] = !expandedGuides[task.id];
+              renderLearningList();
+            });
+            row.appendChild(guideBtn);
+          } else {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'icon-btn';
+            delBtn.title = '删除临时学习项';
+            delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+            delBtn.addEventListener('click', () => deleteCustomLearningTask(task.id));
+            row.appendChild(delBtn);
+          }
+
+          li.appendChild(row);
+
+          // 展开的“怎么学 & 资料”面板
+          if (!task.isCustom) {
+            const panel = document.createElement('div');
+            panel.className = `guide-panel${expandedGuides[task.id] ? ' open' : ''}`;
+
+            const howEl = document.createElement('div');
+            howEl.className = 'guide-how';
+            howEl.innerHTML = `<strong>怎么学：</strong>${escapeHtml(task.how)}`;
+            panel.appendChild(howEl);
+
+            if (task.links && task.links.length > 0) {
+              const linksWrap = document.createElement('div');
+              linksWrap.className = 'resource-links';
+              task.links.forEach(link => {
+                const a = document.createElement('a');
+                a.className = 'resource-link';
+                a.href = link.url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.innerHTML = `
+                  <span>${escapeHtml(link.label)}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                `;
+                linksWrap.appendChild(a);
+              });
+              panel.appendChild(linksWrap);
+            }
+
+            li.appendChild(panel);
+          }
+
+          learningList.appendChild(li);
+        });
+      }
+
+      function toggleLearningTask(id) {
+        const target = state.learningTasks.find(t => t.id === id);
+        if (target) {
+          target.done = !target.done;
+          saveState();
+          renderLearningList();
+          updateProgress();
+        }
+      }
+
+      function deleteCustomLearningTask(id) {
+        state.learningTasks = state.learningTasks.filter(t => t.id !== id);
+        saveState();
+        renderLearningList();
+        updateProgress();
+      }
+
+      // =========================================
+      // 区块二：学完小测试逻辑
+      // =========================================
+      function pickRandomQuestions(count) {
+        const shuffled = [...QUIZ_BANK].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, count);
+      }
+
+      function startNewQuizSet() {
+        currentQuizSet = pickRandomQuestions(5);
+        currentQuizAnswers = {};
+        quizEntryCard.style.display = 'none';
+        quizActiveArea.classList.add('open');
+        quizResultBox.classList.remove('show');
+        renderQuizQuestions();
+      }
+
+      function retryCurrentQuizSet() {
+        currentQuizAnswers = {};
+        quizResultBox.classList.remove('show');
+        renderQuizQuestions();
+      }
+
+      function renderQuizQuestions() {
+        quizQuestionsContainer.innerHTML = '';
+        const answeredCount = Object.keys(currentQuizAnswers).length;
+        quizProgressLabel.textContent = `已答 ${answeredCount} / ${currentQuizSet.length} 题`;
+
+        const letters = ['A', 'B', 'C', 'D'];
+
+        currentQuizSet.forEach((q, idx) => {
+          const qCard = document.createElement('div');
+          qCard.className = 'quiz-q-card';
+
+          const userChoice = currentQuizAnswers[q.id];
+          const isAnswered = userChoice !== undefined;
+
+          qCard.innerHTML = `
+            <div class="quiz-q-header">
+              <span class="quiz-q-num">第 ${idx + 1} 题</span>
+              <span class="quiz-q-topic">${escapeHtml(q.topic)}</span>
+            </div>
+            <div class="quiz-q-text">${escapeHtml(q.question)}</div>
+          `;
+
+          const optsWrap = document.createElement('div');
+          optsWrap.className = 'quiz-options';
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt-btn';
+            btn.disabled = isAnswered;
+
+            if (isAnswered) {
+              if (optIdx === q.answer) {
+                btn.classList.add('correct');
+              } else if (optIdx === userChoice && userChoice !== q.answer) {
+                btn.classList.add('wrong');
+              }
+            }
+
+            btn.innerHTML = `<strong>${letters[optIdx]}.</strong><span>${escapeHtml(optText)}</span>`;
+            btn.addEventListener('click', () => handleSelectOption(q.id, optIdx));
+            optsWrap.appendChild(btn);
+          });
+
+          qCard.appendChild(optsWrap);
+
+          const explainEl = document.createElement('div');
+          explainEl.className = `quiz-explain${isAnswered ? ' show' : ''}`;
+          const statusPrefix = isAnswered
+            ? (userChoice === q.answer ? '✅ 回答正确！' : '❌ 回答有误。')
+            : '';
+          explainEl.innerHTML = `<strong>${statusPrefix}</strong>${escapeHtml(q.explain)}`;
+          qCard.appendChild(explainEl);
+
+          quizQuestionsContainer.appendChild(qCard);
+        });
+
+        // 5 题全答完后展示结果
+        if (answeredCount === currentQuizSet.length && currentQuizSet.length > 0) {
+          let score = 0;
+          currentQuizSet.forEach(q => {
+            if (currentQuizAnswers[q.id] === q.answer) score++;
+          });
+
+          quizScoreText.textContent = `${score} / ${currentQuizSet.length} 分`;
+
+          if (score === 5) {
+            quizCommentText.textContent = '满分通关！今天的 AI 与开发核心概念掌握得非常扎实。';
+          } else if (score >= 3) {
+            quizCommentText.textContent = '表现不错！已自动为你勾选学习清单中的「任务 5：学完小测试」。';
+          } else {
+            quizCommentText.textContent = '别灰心，看看上面错题的解析，记一条收获后再换一组新题巩固一下吧。';
+          }
+
+          quizResultBox.classList.add('show');
+
+          // 更新历史最高分
+          if (state.highScore === null || score > state.highScore) {
+            state.highScore = score;
+          }
+
+          // 答对 >= 3 题自动勾选任务 5
+          if (score >= 3) {
+            const task5 = state.learningTasks.find(t => t.id === 'task_5');
+            if (task5 && !task5.done) {
+              task5.done = true;
+              renderLearningList();
+            }
+          }
+
+          saveState();
+          updateProgress();
+        }
+      }
+
+      function handleSelectOption(questionId, optIdx) {
+        if (currentQuizAnswers[questionId] !== undefined) return;
+        currentQuizAnswers[questionId] = optIdx;
+        renderQuizQuestions();
+      }
+
+      // =========================================
+      // 渲染区块三：今日额外日程
+      // =========================================
+      function getCategoryPillClass(cat) {
+        switch (cat) {
+          case '日程': return 'pill-cat-schedule';
+          case '课程': return 'pill-cat-course';
+          case '生活': return 'pill-cat-life';
+          default: return 'pill-cat-other';
+        }
+      }
+
+      function renderPersonalList() {
+        personalList.innerHTML = '';
+
+        filterBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === state.personalFilter);
+        });
+
+        const visible = state.personalTasks.filter(t => state.personalFilter === 'active' ? !t.done : true);
+
+        if (visible.length === 0) {
+          personalEmptyState.style.display = 'block';
+          personalEmptyState.textContent = state.personalTasks.length === 0
+            ? '暂无额外日程，在上方输入内容按回车即可快速添加。'
+            : '太棒了，所有额外日程都已完成！';
+          return;
+        }
+
+        personalEmptyState.style.display = 'none';
+
+        visible.forEach(task => {
+          const li = document.createElement('li');
+          li.className = `personal-item${task.done ? ' done' : ''}`;
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'checkbox-btn';
+          checkBtn.setAttribute('aria-label', task.done ? '取消完成' : '标记完成');
+          checkBtn.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          checkBtn.addEventListener('click', () => togglePersonalTask(task.id));
+
+          const content = document.createElement('div');
+          content.className = 'personal-content';
+          content.addEventListener('click', () => togglePersonalTask(task.id));
+
+          const textEl = document.createElement('div');
+          textEl.className = 'personal-text';
+          textEl.textContent = task.text;
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'personal-meta';
+          metaEl.innerHTML = `
+            <span class="pill ${getCategoryPillClass(task.category)}">${escapeHtml(task.category)}</span>
+            ${task.time ? `<span class="pill pill-time">${escapeHtml(task.time)}</span>` : ''}
+          `;
+
+          content.appendChild(textEl);
+          content.appendChild(metaEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn';
+          delBtn.title = '删除日程';
+          delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+          delBtn.addEventListener('click', () => deletePersonalTask(task.id));
+
+          li.appendChild(checkBtn);
+          li.appendChild(content);
+          li.appendChild(delBtn);
+          personalList.appendChild(li);
+        });
+      }
+
+      function togglePersonalTask(id) {
+        const target = state.personalTasks.find(t => t.id === id);
+        if (target) {
+          target.done = !target.done;
+          saveState();
+          renderPersonalList();
+          updateProgress();
+        }
+      }
+
+      function deletePersonalTask(id) {
+        state.personalTasks = state.personalTasks.filter(t => t.id !== id);
+        saveState();
+        renderPersonalList();
+        updateProgress();
+      }
+
+      // =========================================
+      // 事件绑定
+      // =========================================
+      // 添加临时学习项
+      toggleAddLearningBtn.addEventListener('click', () => {
+        learningAddForm.classList.toggle('open');
+        if (learningAddForm.classList.contains('open')) learningInputText.focus();
+      });
+
+      cancelAddLearningBtn.addEventListener('click', () => {
+        learningAddForm.classList.remove('open');
+        learningInputText.value = '';
+      });
+
+      learningAddForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = learningInputText.value.trim();
+        if (!title) return;
+
+        const tagVal = learningInputTag.value;
+        const tagMap = { theory: '理论', practice: '实践', verify: '检验' };
+
+        state.learningTasks.push({
+          id: 'custom_' + Date.now(),
+          tag: tagVal,
+          tagLabel: tagMap[tagVal] || '学习',
+          duration: learningInputDuration.value.trim() || '15 分钟',
+          title: title,
+          done: false,
+          isCustom: true
+        });
+
+        saveState();
+        learningInputText.value = '';
+        learningAddForm.classList.remove('open');
+        renderLearningList();
+        updateProgress();
+      });
+
+      // 测验控制按钮
+      startQuizBtn.addEventListener('click', startNewQuizSet);
+      newQuizSetBtn.addEventListener('click', startNewQuizSet);
+      retryQuizSetBtn.addEventListener('click', retryCurrentQuizSet);
+      collapseQuizBtn.addEventListener('click', () => {
+        quizActiveArea.classList.remove('open');
+        quizEntryCard.style.display = 'flex';
+      });
+
+      // 今日一句收获自动保存
+      dailyTakeawayInput.value = state.takeaway;
+      dailyTakeawayInput.addEventListener('input', () => {
+        state.takeaway = dailyTakeawayInput.value;
+        saveState();
+        takeawaySavedHint.classList.add('show');
+        clearTimeout(takeawayTimer);
+        takeawayTimer = setTimeout(() => {
+          takeawaySavedHint.classList.remove('show');
+        }, 1500);
+      });
+
+      // 添加额外日程
+      personalAddForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = personalInputText.value.trim();
+        if (!text) return;
+
+        state.personalTasks.unshift({
+          id: 'p_' + Date.now(),
+          text: text,
+          time: personalInputTime.value,
+          category: personalInputCategory.value,
+          done: false
+        });
+
+        saveState();
+        personalInputText.value = '';
+        personalInputTime.value = '';
+        personalInputText.focus();
+        renderPersonalList();
+        updateProgress();
+      });
+
+      // 筛选额外日程
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.personalFilter = btn.dataset.filter;
+          saveState();
+          renderPersonalList();
+        });
+      });
+
+      // 清空已完成日程
+      clearCompletedBtn.addEventListener('click', () => {
+        if (!state.personalTasks.some(t => t.done)) return;
+        state.personalTasks = state.personalTasks.filter(t => !t.done);
+        saveState();
+        renderPersonalList();
+        updateProgress();
+      });
+
+      // 重置今日勾选（轻量二次确认，不删除自定义项和收获）
+      resetTodayBtn.addEventListener('click', () => {
+        if (!resetTodayBtn.classList.contains('confirming')) {
+          resetTodayBtn.classList.add('confirming');
+          resetTodayBtn.textContent = '再次点击确认重置';
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            resetTodayBtn.classList.remove('confirming');
+            resetTodayBtn.textContent = '重置今日勾选';
+          }, 3000);
+          return;
+        }
+
+        clearTimeout(resetConfirmTimer);
+        resetTodayBtn.classList.remove('confirming');
+        resetTodayBtn.textContent = '重置今日勾选';
+
+        state.learningTasks.forEach(t => { t.done = false; });
+        state.personalTasks.forEach(t => { t.done = false; });
+        saveState();
+        renderLearningList();
+        renderPersonalList();
+        updateProgress();
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 初始化渲染
+      renderDate();
+      renderLearningList();
+      renderPersonalList();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
